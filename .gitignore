@@ -1,0 +1,16 @@
+# chaves e ambientes locais (nunca publicar)
+.env
+venv/
+venvvenv/
+# arquivos gerados durante a execucao
+__pycache__/
+*.pyc
+.pytest_cache/
+cache/
+logs/
+memoria/
+resultados/
+execucoes/
+graficos/
+historico/
+versao_antiga*/

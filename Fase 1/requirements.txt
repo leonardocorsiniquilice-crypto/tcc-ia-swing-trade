@@ -1,0 +1,9 @@
+# Fase 1 (v1.1) - bibliotecas (o venv da pasta Fase 1 ja tem todas).
+alpaca-py>=0.44,<1.0
+google-genai>=2.0
+pandas>=2.0,<4.0
+python-dotenv>=1.0,<2.0
+pytz
+tzdata
+# opcional, so para o grafico.py:
+# matplotlib>=3.7

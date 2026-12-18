@@ -1,0 +1,273 @@
+﻿NOVO EM 03/11/2026 - NOTICIAS DA EMPRESA DE DUAS FONTES (YAHOO + BENZINGA PELA ALPACA)
+Antes, as noticias da empresa vinham so do Yahoo Finance (fonte oficial do TradingAgents).
+Agora vem tambem as da Benzinga, pela API de noticias da Alpaca (as mesmas chaves
+ALPACA_API_KEY e ALPACA_SECRET_KEY do .env: nada novo para configurar). Vale a noite
+(Analista de Noticias e Analista de Sentimento, pela ferramenta oficial get_news) e a
+checagem da manha. As noticias GLOBAIS continuam so no Yahoo, como no oficial.
+Limites: ate 15 noticias da Benzinga por pedido, so manchete e resumo; ficam de fora as
+listas genericas (mais de 10 acoes marcadas) e as que o Yahoo ja trouxe. Se uma fonte
+falhar, a outra segue e o texto avisa que aquela fonte esta indisponivel ("dado
+faltando", nao "sem noticia"). Cada pedido aparece no log como "[noticias] ..." e fica no
+JSON (campo "noticias_empresa"; na checagem da manha, dentro de "checagens"). O CSV nao
+mudou e nenhuma chamada ao Gemini foi acrescentada. Codigo: noticias_alpaca.py (versao N1).
+Copia da versao anterior: versao_antiga_03-11_noticias\
+=====================================================================================
+
+NOVO EM 29/10/2026 (tarde) - HORIZONTE DE 2 A 5 PREGOES, IGUAL AS FASES 1 E 3
+O TradingAgents original nao sabia que o experimento e de swing trade (o Gestor repetia o
+exemplo "3-6 months" do formulario oficial). Agora um bloco curto (horizonte.py, versao
+H2-v1, com as MESMAS frases da ficha da Fase 3) vai no texto de contexto dos 12 agentes:
+swing trade de 2 a 5 pregoes; ao completar 5 pregoes a equipe reavalia a posicao; o
+Gestor informa o prazo em pregoes. A linha "Open position" diz ha quantos pregoes a
+posicao esta aberta (contando o dia da compra, como na Fase 3). A pergunta extra de stop e
+alvo tambem recebe o horizonte. Analises feitas antes disso nao sao reaproveitadas.
+Cada analise grava o bloco usado no JSON (campo "horizonte"). O CSV nao mudou.
+Copia da versao anterior: versao_antiga_29-10_horizonte\
+=====================================================================================
+
+NOVO EM 29/10/2026 - LICAO DA AUTOAVALIACAO SEMANAL
+No sabado, a revisao semanal (pasta TCC\Semanal) avalia os resultados reais da Fase 2 com o
+mesmo modelo e grava memoria\licao_semanal.md. A partir da segunda-feira seguinte essa
+licao vai no texto de contexto dos 12 agentes (subclasse do grafo oficial, sem editar o
+TradingAgents). Sem o arquivo, o grafo e exatamente o oficial. Cada analise grava a licao
+usada no JSON (campo "licao_semanal"). Codigo: licao_semanal.py.
+=====================================================================================
+
+ATENCAO (28 out. 2026): o AGENDAMENTO agora e UNICO para as 3 fases.
+Veja  %USERPROFILE%\Desktop\TCC\Agendamento\LEIA_ME.txt
+A secao "AUTOMATICO" abaixo ficou so como historico: os horarios dela nao valem mais.
+=====================================================================================
+
+FASE 2 - AGENTES TRADINGAGENTS (multiagente) + ALPACA PAPER
+============================================================
+
+O QUE ESTE PROGRAMA FAZ
+-----------------------
+Todo dia util, depois do fechamento da bolsa dos EUA, a equipe oficial do
+TradingAgents v0.7.0 (4 analistas, debate Bull/Bear, Gerente de Pesquisa, Trader,
+debate de risco e Gestor) analisa as 7 acoes: AAPL, MSFT, GOOGL, AMZN, NVDA, META, TSLA.
+O Gestor da uma nota (Buy, Overweight, Hold, Underweight ou Sell) e o programa
+transforma a nota em ordem na conta Alpaca PAPER (simulacao, sem dinheiro real):
+
+  Buy ou Overweight    -> COMPRA US$ 1.000 em acoes inteiras (arredonda para baixo),
+                          sempre com STOP-LOSS e PRECO-ALVO (ordem "bracket": a Alpaca
+                          vende sozinha quando um dos dois for atingido).
+                          So compra se nao houver posicao nem ordem pendente da acao.
+                          A ordem com stop e alvo so aceita acoes INTEIRAS: o valor real
+                          fica perto de US$ 1.000 (por padrao arredonda para BAIXO, sem
+                          passar; ARREDONDAMENTO=proximo no .env usa a quantidade mais
+                          proxima, que pode passar um pouco).
+  Hold                 -> nao faz nada.
+  Underweight ou Sell  -> fecha a posicao, se existir.
+  nota ilegivel (REVIEW) -> nao faz nada.
+  qualquer duvida      -> nao faz nada.
+
+IDIOMA: os agentes escrevem relatorios, debates e o resumo do Gestor em portugues
+(recurso oficial "output_language" do TradingAgents). So as linhas que o programa le
+(**Rating**: Buy, **Stop Loss**: ...) continuam em ingles, por regra do codigo oficial.
+Para voltar ao ingles: TRADINGAGENTS_OUTPUT_LANGUAGE=English no .env.
+
+STOP E ALVO SAO OBRIGATORIOS. O codigo oficial deixa os dois opcionais, entao muitas
+vezes a equipe decide comprar e nao informa um deles. Nesse caso o programa faz UMA
+pergunta extra, ao mesmo modelo (Gemini) e com os relatorios da propria equipe,
+pedindo SO o que faltou. Os niveis que a equipe ja deu nunca sao trocados. Se mesmo
+assim faltar, ou se os niveis nao fizerem sentido (stop acima do preco, por exemplo),
+NAO compra. Cada linha do registro diz de onde veio cada nivel (colunas stop_source
+e target_source: "fluxo_oficial" = da equipe, "pedido_extra" = pergunta extra).
+ESTA PERGUNTA EXTRA E A UNICA COISA FORA DO FLUXO OFICIAL: descreva-a no TCC (Cap. 3).
+
+
+PASSO A PASSO (so na primeira vez)
+----------------------------------
+1) Extraia o ZIP. Ele cria a pasta "Fase 2". Extraia em
+      %USERPROFILE%\Desktop\tcc_fase1_agente_basico
+   (Extrair tudo...; se perguntar, escolha "Substituir os arquivos").
+   O seu arquivo .env e as pastas resultados / cache / memoria NAO estao no ZIP,
+   entao nada seu e apagado.
+
+2) Instale o que falta no seu ambiente virtual (CMD):
+      "%USERPROFILE%\venv\Scripts\activate"
+      pip install alpaca-py pytest
+   (O TradingAgents ja esta instalado. NAO rode "pip install tradingagents".)
+   Se o pip reclamar de versao do pandas, copie a mensagem e me mande.
+
+3) Abra o arquivo .env desta pasta no Bloco de Notas e ACRESCENTE as linhas que faltam
+   (use o .env.example como modelo; NAO apague as que voce ja tem):
+      GOOGLE_API_KEY=...        (ou mantenha a GEMINI_API_KEY da Fase 1: tambem serve)
+      MODELO_GEMINI=gemini-3.5-flash-lite
+      ALPACA_API_KEY=...        (chaves da conta PAPER DA FASE 2)
+      ALPACA_SECRET_KEY=...
+      ALPACA_CONTA_ESPERADA=    (deixe vazio por enquanto)
+      SEC_EDGAR_USER_AGENT=Seu Nome seu@email.com   (o SEU nome e e-mail)
+      FRED_API_KEY=...
+   Nunca cole o conteudo do .env em conversas.
+
+4) Confira tudo:      dois cliques em  verificar_tudo.bat
+   (ou no CMD, dentro da pasta Fase 2:  python verificar_tudo.py)
+   Ele mostra [OK], [AVISO] ou [FALHA] para cada chave e conexao e diz o que fazer.
+   Nao roda os agentes e nao envia ordens.
+
+5) Confira a conta: ao comecar, o programa mostra "Numero: PA..." da conta Alpaca.
+   Confira no site que e a conta da Fase 2 e coloque no .env:
+      ALPACA_CONTA_ESPERADA=PA...
+
+6) ROTINA DE CADA DIA UTIL (duas etapas):
+
+   NOITE, depois do fechamento:   dois cliques em  rodar_noite.bat
+      (ou no CMD:  rodar_fase2.bat --noite)
+      A equipe completa analisa as 7 acoes e decide. NENHUMA ordem e enviada.
+      Leva uns 10 a 30 minutos e usa ~150 chamadas do Gemini.
+
+   MANHA, antes da abertura:      dois cliques em  rodar_manha.bat
+      (ou no CMD:  rodar_fase2.bat --manha --enviar)
+      Para cada acao, uma checagem rapida (1 chamada ao Gemini): o modelo le a decisao
+      da noite + as noticias publicadas desde entao + o preco do pre-mercado e diz se
+      houve FATO NOVO RELEVANTE (guerra, sancao, resultado, processo, queda forte...).
+        - nada relevante  -> vale a decisao da noite e a ordem e enviada;
+        - fato relevante  -> a equipe completa se reune de novo para essa acao e a nova
+                             decisao e a que vale;
+        - checagem falhou ou preco variou 4% ou mais desde a noite -> idem, nova analise.
+      Para so OLHAR antes de enviar:  rodar_fase2.bat --manha   (nao envia nada; o
+      --manha --enviar logo depois reaproveita a checagem e nao gasta o Gemini de novo).
+
+   A checagem da manha e uma etapa FORA do fluxo oficial dos agentes (como a pergunta
+   extra de stop/alvo): fica registrada nas colunas stage, morning_check, check_reason
+   e night_rating do CSV e deve ser descrita no TCC.
+
+   (Teste manual de uma vez so, sem noite/manha:  rodar_fase2.bat  e depois
+    rodar_fase2.bat --enviar . Serve para testes; a rotina oficial e noite + manha.)
+
+
+AUTOMATICO (sem precisar clicar)
+--------------------------------
+Dois cliques em  instalar_agendamento.bat  cria duas tarefas no Agendador de Tarefas
+do Windows (pasta "TCC"), de segunda a sexta:
+   18h30  agendado_noite.bat   (etapa da noite: analisa, nao envia)
+   09h30  agendado_manha.bat   (etapa da manha: checagem + envio das ordens)
+Esses horarios servem o ano todo (com ou sem horario de verao nos EUA): 18h30 e sempre
+depois do fechamento e 9h30 e sempre antes da abertura de Nova York.
+Feriado nos EUA: a noite pula sozinha (sem gastar Gemini) e a manha nao envia ordens.
+O que cada rodada fez fica em  logs\noite.txt  e  logs\manha.txt .
+Para desligar:  remover_agendamento.bat .
+CONDICOES: o computador precisa estar LIGADO (pode estar em suspensao: a tarefa tenta
+acorda-lo), com internet, e com voce LOGADO no Windows (tela bloqueada serve).
+Se ele estiver desligado no horario, a tarefa roda assim que ele for ligado; uma manha
+atrasada pode enviar ordens com a bolsa ja aberta (o log avisa).
+Para acordar da suspensao: Painel de Controle > Opcoes de Energia > Alterar
+configuracoes do plano > Alterar configuracoes de energia avancadas > Suspender >
+Permitir temporizadores de despertar = Ativar.
+
+
+ONDE CONSEGUIR AS CHAVES (todas GRATIS)
+---------------------------------------
+GOOGLE_API_KEY (Gemini)          GRATIS
+   https://aistudio.google.com/apikey -> "Create API key". Sem cartao.
+   A assinatura Gemini Pro de estudante NAO e a mesma coisa: a API gratuita e separada.
+   Limite do plano gratuito (valores de terceiros, podem mudar): modelo
+   gemini-3.5-flash-lite ~10 chamadas por minuto e ~500 por dia, por projeto.
+   Uma acao usa ~25 a 35 chamadas; as 7 usam ~200 a 250. O programa conta o uso do dia
+   (arquivo cache\uso_gemini_diario.json), espera entre as acoes e reaproveita
+   analises do dia para nao estourar o limite. O dia do Gemini zera meia-noite do
+   horario do Pacifico (4h ou 5h da manha em Brasilia).
+
+ALPACA (corretora simulada)       GRATIS
+   https://app.alpaca.markets -> entre no modo Paper -> abra o menu de contas
+   (canto superior) -> escolha a conta paper da FASE 2 (cada fase tem a sua; da para
+   ter ate 3 contas paper; se faltar, crie uma nova em "New Paper Account").
+   Na pagina inicial dessa conta procure "API Keys" -> "Generate New Keys". Copie a
+   chave (comeca com PK) e a chave secreta (ela so aparece UMA vez). Os nomes dos
+   botoes podem variar um pouco: o que importa e estar DENTRO da conta da Fase 2.
+   Dados de mercado: o plano gratuito da Alpaca so entrega o feed IEX (o programa ja usa).
+
+FRED (dados de macroeconomia)     GRATIS
+   https://fred.stlouisfed.org/docs/api/api_key.html : crie uma conta (e-mail e senha),
+   entre em "My Account" -> "API Keys" -> "Request API Key", responda o formulario curto
+   e copie a chave de 32 caracteres. Sem ela o dado macro e pulado (a analise segue).
+   (Passo a passo conferido em guias de terceiros; o site oficial pode ter mudado.)
+
+SEC EDGAR (balancos oficiais)     NAO TEM CHAVE
+   So pede que voce se identifique: SEC_EDGAR_USER_AGENT=Seu Nome seu@email.com.
+
+YAHOO FINANCE, STOCKTWITS, REDDIT   NAO TEM CHAVE. Ja funcionam sozinhos.
+
+POLYMARKET (mercados de previsao)   NAO TEM CHAVE, mas esta BLOQUEADA NO BRASIL
+   desde abril/2026 (por isso o erro "getaddrinfo failed"). E um dado opcional: os
+   agentes seguem sem ele. Pode ignorar. Nao e necessario contornar o bloqueio.
+
+ALPHA VANTAGE e TYPESAFE            OPCIONAIS DO TRADINGAGENTS, nao usados aqui.
+   O codigo oficial usa Yahoo + SEC + FRED por padrao; nao precisa de nenhuma paga.
+   Se um dia alguma fonte gratuita parar de funcionar, a Alpha Vantage tem plano
+   gratuito limitado (chave em alphavantage.co/support/#api-key): me avise antes de mexer.
+
+
+ONDE FICAM OS ARQUIVOS
+----------------------
+decisions_log_fase2.csv          registro das rodadas com --enviar (dado bruto do TCC).
+                                 Mesmas 15 colunas da Fase 1 + colunas da Fase 2.
+decisions_log_fase2_ensaio.csv   registro dos ensaios (NAO misture com o oficial).
+resultados\AAPL_2026-..json      auditoria de cada analise: relatorios dos agentes,
+                                 nota, niveis, o que foi decidido e enviado.
+resultados\<ACAO>\...            logs completos do proprio TradingAgents.
+resultados\reports\...           relatorios em paginas (abrir no navegador).
+memoria\trading_memory.md        MEMORIA dos agentes (o TradingAgents lembra das
+                                 decisoes anteriores e aprende com elas).
+cache\                           dados baixados e contador de uso do Gemini.
+IMPORTANTE: o CSV nao pode estar aberto no Excel durante a rodada (o Windows trava o
+arquivo). Se estiver, o programa avisa; a linha fica salva no arquivo .json.
+
+
+ANTES DA COLETA OFICIAL DO TCC
+------------------------------
+Os testes e ensaios sujam a memoria dos agentes e o registro. Antes do primeiro dia
+oficial, MOVA para outra pasta: memoria\, resultados\, cache\ e os .csv. O
+programa cria tudo de novo. Se houver posicoes ou ordens de teste na conta paper da
+Fase 2, feche/cancele no site da Alpaca antes.
+
+
+QUANDO RODAR (horario de Brasilia)
+----------------------------------
+                         NOITE (apos o fechamento)    MANHA (antes da abertura)
+ate 31/out/2026          a partir das 17h             entre 9h30 e 10h15
+a partir de 01/nov/2026  a partir das 18h             entre 10h30 e 11h15
+(a bolsa de Nova York fecha 16h e abre 9h30 de la; o horario de verao dos EUA acaba
+em 01/nov/2026). A noite de sexta vale para a manha de segunda.
+Fim de semana e feriado: o --enviar se recusa (use --forcar so se tiver certeza).
+O computador precisa estar ligado e com internet durante as rodadas.
+Gemini por dia na Fase 2: ~150 (noite) + ~7 (manha) + ~22 por acao reanalisada.
+Para rodar sozinho nesses horarios, veja AUTOMATICO acima.
+
+
+OPCOES
+------
+   --noite      etapa da noite: analisa, nunca envia
+   --manha      etapa da manha: checagem + (se preciso) nova analise
+   --enviar     envia as ordens de verdade (conta PAPER)
+   --refazer    analisa de novo mesmo que ja exista analise de hoje
+                (gasta Gemini; cria outra entrada na memoria dos agentes)
+   --forcar     ignora dois freios: "hoje nao e dia de pregao" e o contador local
+                de uso do Gemini
+   --sem-pausa  nao espera entre uma acao e outra
+   TSLA NVDA    (exemplo) analisa so estas acoes
+Os .bat repassam as opcoes:  rodar_fase2.bat --manha --enviar TSLA
+Ajustes opcionais no .env (valor da compra, acoes, limites...): fim do .env.example.
+Codigo de saida (para uso futuro automatico): 0 tudo certo, 1 houve falha em alguma
+acao, 2 nao comecou (chave, conta, calendario).
+
+
+PROBLEMAS COMUNS
+----------------
+"NAO CONSEGUI CONECTAR NA ALPACA"      chaves erradas ou de conta real: use as da conta PAPER da Fase 2.
+"NAO e a conta esperada"               as chaves do .env sao de outra conta (outra fase). Troque.
+"preencha ALPACA_CONTA_ESPERADA"       veja o passo 5.
+"LIMITE DIARIO DO GEMINI ACABOU"       espere o dia do Pacifico virar e rode de novo: o que ja
+                                       foi analisado hoje e reaproveitado.
+Gemini "429" por minuto                normal: o programa espera e tenta de novo.
+"nao e dia de pregao"                  fim de semana/feriado nos EUA.
+"nao consegui gravar no CSV"           feche o CSV no Excel; a linha esta no .json.
+Polymarket "getaddrinfo failed"        ignorar (bloqueio no Brasil, dado opcional).
+Aviso de SEC / StockTwits / Reddit     opcionais: a analise segue com as outras fontes.
+Ctrl+C                                 interrompe; ordens ja enviadas ficam na conta;
+                                       rode de novo e as analises feitas sao reaproveitadas.
+
+Seguranca: a conta e SEMPRE paper (fixo no codigo). O programa nunca mostra suas chaves.
+Para testar o codigo sem rede nem chaves:  rodar_testes.bat  (ou: python -m pytest tests -q)

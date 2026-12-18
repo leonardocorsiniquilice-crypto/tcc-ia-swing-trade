@@ -1,0 +1,53 @@
+19/11/2026 15:34:26  TCC - COLETA FINAL CF-1 (19/11/2026) - SO LEITURA (nenhuma ordem e enviada)
+19/11/2026 15:34:26  Pasta do TCC: C:\Users\Leonardo Corsini\Desktop\TCC
+19/11/2026 15:34:26  PASSO 1 - leitura das contas paper da Alpaca (so leitura)
+19/11/2026 15:34:27  Fase 1: lendo a conta...
+19/11/2026 15:34:30  FASE 1 - conta (conta oculta)
+19/11/2026 15:34:30     Patrimonio na Alpaca agora: US$ 99,927.57 | caixa: US$ 99,927.57 | status: ACTIVE
+19/11/2026 15:34:30     Nenhuma posicao aberta.
+19/11/2026 15:34:30     Patrimonio se tudo fosse encerrado hoje: US$ 99,927.57 | desde o fechamento de 29/10 (US$ 99,989.31): -0.06% | desde o inicio (US$ 100.000,00): -0.07%
+19/11/2026 15:34:30     Ordens abertas (stop/alvo/pendentes) que seriam canceladas: 0
+19/11/2026 15:34:30     Ordens desde 20/10: filled 3
+19/11/2026 15:34:30     Execucoes registradas: 9
+19/11/2026 15:34:30  
+19/11/2026 15:34:30  Fase 2: lendo a conta...
+19/11/2026 15:34:35  FASE 2 - conta (conta oculta)
+19/11/2026 15:34:35     Patrimonio na Alpaca agora: US$ 99,464.54 | caixa: US$ 97,335.78 | status: ACTIVE
+19/11/2026 15:34:35     ENCERRAMENTO HOJE (mercado aberto):
+19/11/2026 15:34:35       AMZN  3 x US$ 260.95 (medio US$ 272.43) = US$ 782.85 | resultado US$ -34.44 (-4.21%) [ultimo negocio IEX (19/11 13:34 NY)]
+19/11/2026 15:34:35       GOOGL 3 x US$ 280.86 (medio US$ 294.55) = US$ 842.58 | resultado US$ -41.07 (-4.65%) [ultimo negocio IEX (19/11 13:34 NY)]
+19/11/2026 15:34:35       MSFT  1 x US$ 503.20 (medio US$ 507.94) = US$ 503.20 | resultado US$ -4.74 (-0.93%) [ultimo negocio IEX (19/11 13:34 NY)]
+19/11/2026 15:34:35     Patrimonio se tudo fosse encerrado hoje: US$ 99,464.41 | desde o fechamento de 29/10 (US$ 99,873.79): -0.41% | desde o inicio (US$ 100.000,00): -0.54%
+19/11/2026 15:34:35     Ordens abertas (stop/alvo/pendentes) que seriam canceladas: 6
+19/11/2026 15:34:35     Ordens desde 20/10: canceled 2, filled 39
+19/11/2026 15:34:35     Execucoes registradas: 78
+19/11/2026 15:34:35  
+19/11/2026 15:34:35  Fase 3: lendo a conta...
+19/11/2026 15:34:39  FASE 3 - conta (conta oculta)
+19/11/2026 15:34:39     Patrimonio na Alpaca agora: US$ 99,737.10 | caixa: US$ 97,506.55 | status: ACTIVE
+19/11/2026 15:34:39     ENCERRAMENTO HOJE (mercado aberto):
+19/11/2026 15:34:39       AMZN  3 x US$ 260.89 (medio US$ 272.98) = US$ 782.68 | resultado US$ -36.26 (-4.43%) [ultimo negocio IEX (19/11 13:34 NY)]
+19/11/2026 15:34:39       GOOGL 3 x US$ 280.81 (medio US$ 283.98) = US$ 842.41 | resultado US$ -9.53 (-1.12%) [ultimo negocio IEX (19/11 13:34 NY)]
+19/11/2026 15:34:39       META  1 x US$ 604.91 (medio US$ 623.89) = US$ 604.91 | resultado US$ -18.98 (-3.04%) [ultimo negocio IEX (19/11 13:34 NY)]
+19/11/2026 15:34:39     Patrimonio se tudo fosse encerrado hoje: US$ 99,736.56 | desde o fechamento de 29/10 (US$ 99,987.56): -0.25% | desde o inicio (US$ 100.000,00): -0.26%
+19/11/2026 15:34:39     Ordens abertas (stop/alvo/pendentes) que seriam canceladas: 6
+19/11/2026 15:34:39     Ordens desde 20/10: canceled 1, filled 20
+19/11/2026 15:34:39     Execucoes registradas: 39
+19/11/2026 15:34:39  
+19/11/2026 15:34:39  Precos do mercado (7 acoes + SPY + QQQ)...
+19/11/2026 15:34:42  PASSO 2 - revisoes semanais em ENSAIO (nenhuma licao e gravada)
+19/11/2026 15:34:43     biblioteca da Alpaca travada em modo leitura durante este passo
+19/11/2026 15:34:43  Semana de 02/11: ensaio de hoje ja existe e esta completo -> mantido (use --refazer para refazer)
+19/11/2026 15:34:43  Semana de 09/11: ensaio de hoje ja existe e esta completo -> mantido (use --refazer para refazer)
+19/11/2026 15:34:43  Semana de 16/11 a 19/11: licao vigente de cada fase = Fase 1: 2026-11-09_fase1.json; Fase 2: 2026-11-09_fase2.json; Fase 3: 2026-11-09_fase3.json
+19/11/2026 15:37:23     [revisao] ======================================================================
+19/11/2026 15:37:23     [revisao] REVISAO SEMANAL RS-v1 - ENSAIO (licoes NAO sao gravadas) - semana 16/11 a 19/11/2026
+19/11/2026 15:37:23     [revisao] Fase 1: dados coletados (retorno -0.00%, 1 saida(s), 28 decisao(oes))
+19/11/2026 15:37:23     [revisao] Fase 2: dados coletados (retorno -0.11%, 5 saida(s), 28 decisao(oes))
+19/11/2026 15:37:23     [revisao] Fase 3: dados coletados (retorno -0.11%, 4 saida(s), 28 decisao(oes))
+19/11/2026 15:37:23     [revisao] Fase 1: autoavaliacao OK | ensaio: lição NÃO gravada (a atual continua valendo)
+19/11/2026 15:37:23     [revisao] Fase 2: autoavaliacao OK | ensaio: lição NÃO gravada (a atual continua valendo)
+19/11/2026 15:37:23     [revisao] Fase 3: autoavaliacao FALHOU (ServerError: 503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}) | ensaio: lição NÃO gravada (a atual continua valendo)
+19/11/2026 15:37:23     [revisao] Relatorio: C:\Users\Leonardo Corsini\Desktop\TCC\Relatorios\relatorio_semana_2026-11-16_ensaio.html
+19/11/2026 15:37:23     [revisao] Concluido (codigo 1).
+19/11/2026 15:37:23  Concluido (passo 1: 0 | passo 2: 1; 0 = tudo certo). Arquivos em: C:\Users\Leonardo Corsini\Desktop\TCC\Coleta_final\saida\2026-11-19_1534

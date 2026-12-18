@@ -1,0 +1,44 @@
+REVISAO SEMANAL DO TCC (sabado) - autoavaliacao dos agentes + licoes + relatorio
+=================================================================================
+Criada em 29/10/2026. Roda sozinha aos SABADOS as 10h (tarefa "TCC - Revisao semanal
+(sabado)", instalada pelo  Agendamento\instalar_agendamento.bat ).
+
+O QUE FAZ (para cada fase, com as chaves do .env da propria fase)
+1. NUMEROS DA SEMANA, calculados pelo codigo (nao pelo modelo):
+   patrimonio antes/depois e retorno da semana; diferenca para o S&P 500 (SPY); retorno
+   das 7 acoes; operacoes fechadas (saida pelo stop, pelo alvo ou por venda) com o
+   resultado em dolares; compras novas; posicoes abertas; decisoes da semana (CSV oficial
+   da manha); chamadas ao Gemini; nas Fases 2 e 3, as reflexoes da memoria oficial do
+   TradingAgents resolvidas na semana; a licao da semana anterior.
+2. AUTOAVALIACAO: o MESMO modelo da fase (1 chamada por fase) le esses numeros e escreve
+   resumo, acertos, erros, se a licao anterior ajudou, e de 0 a 4 LICOES DE PROCESSO.
+   Regras dadas a ele: separar resultado de processo (uma semana e pouco), nada de regra
+   fixa ("nunca compre X"), nada contra as regras do experimento (nem contra a ficha, na
+   Fase 3). Sem evidencia suficiente -> nenhuma licao.
+3. LICAO PARA A SEMANA SEGUINTE: gravada em  <Fase>\memoria\licao_semanal.md . Cada fase
+   le esse arquivo (licao_semanal.py) e coloca a licao no prompt A PARTIR DA SEGUNDA-FEIRA:
+      Fase 1: na mensagem enviada ao modelo (em portugues);
+      Fase 2: no texto de contexto dos 12 agentes (em ingles);
+      Fase 3: depois da ficha e do painel (em ingles), inclusive na confirmacao do Gestor.
+   A decisao da noite de sexta (usada na manha de segunda) continua sem a licao nova.
+   Cada analise grava qual licao usou ("licao_semanal" no JSON: semana e codigo).
+   Semana sem licao -> a licao anterior SAI (a fase fica sem licao).
+   Falha do modelo -> a licao anterior continua e o relatorio avisa.
+4. RELATORIO:  TCC\Relatorios\relatorio_semana_AAAA-MM-DD.html  (abre no navegador).
+   Tudo fica guardado tambem em  Semanal\historico\  (numeros, pedido e resposta).
+   Resumo de cada execucao:  Agendamento\logs\semanal.txt
+
+RODAR NA MAO (dois cliques em  rodar_semanal.bat , ou no CMD):
+   rodar_semanal.bat --ensaio            so o relatorio da semana ate hoje; NAO grava licao
+                                         (pode rodar em qualquer dia, por exemplo sexta a noite)
+   rodar_semanal.bat                     revisao OFICIAL (grava as licoes)
+   rodar_semanal.bat --semana 2026-10-26 outra semana (a segunda-feira)
+   rodar_semanal.bat --sem-ia            so os numeros, sem chamar o Gemini
+   rodar_semanal.bat --fases 1 3         so estas fases
+Nada aqui envia ordem: so LEITURAS da Alpaca (conta PAPER de cada fase).
+Testes sem rede:  rodar_testes.bat
+
+PARA O TCC (Cap. 3): e uma etapa FORA do fluxo oficial dos agentes, igual nas 3 fases: a
+cada semana o proprio modelo avalia os resultados reais e as licoes entram no prompt da
+semana seguinte (aprendizado por reflexao semanal). Registrar a data de inicio (primeira
+licao valendo em 02/11/2026) e citar a versao (RS-v1, bloco LS-v1).

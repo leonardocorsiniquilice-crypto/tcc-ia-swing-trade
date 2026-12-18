@@ -1,0 +1,36 @@
+TCC - COLETA FINAL CF-1 (19/11/2026) - lida em 19/11/2026 15:37 (horario deste computador). SO LEITURA: nenhuma ordem foi enviada.
+
+FASE 1 - conta (conta oculta)
+   Patrimonio na Alpaca agora: US$ 99,927.57 | caixa: US$ 99,927.57 | status: ACTIVE
+   Nenhuma posicao aberta.
+   Patrimonio se tudo fosse encerrado hoje: US$ 99,927.57 | desde o fechamento de 29/10 (US$ 99,989.31): -0.06% | desde o inicio (US$ 100.000,00): -0.07%
+   Ordens abertas (stop/alvo/pendentes) que seriam canceladas: 0
+   Ordens desde 20/10: filled 3
+   Execucoes registradas: 9
+
+FASE 2 - conta (conta oculta)
+   Patrimonio na Alpaca agora: US$ 99,464.54 | caixa: US$ 97,335.78 | status: ACTIVE
+   ENCERRAMENTO HOJE (mercado aberto):
+     AMZN  3 x US$ 260.95 (medio US$ 272.43) = US$ 782.85 | resultado US$ -34.44 (-4.21%) [ultimo negocio IEX (19/11 13:34 NY)]
+     GOOGL 3 x US$ 280.86 (medio US$ 294.55) = US$ 842.58 | resultado US$ -41.07 (-4.65%) [ultimo negocio IEX (19/11 13:34 NY)]
+     MSFT  1 x US$ 503.20 (medio US$ 507.94) = US$ 503.20 | resultado US$ -4.74 (-0.93%) [ultimo negocio IEX (19/11 13:34 NY)]
+   Patrimonio se tudo fosse encerrado hoje: US$ 99,464.41 | desde o fechamento de 29/10 (US$ 99,873.79): -0.41% | desde o inicio (US$ 100.000,00): -0.54%
+   Ordens abertas (stop/alvo/pendentes) que seriam canceladas: 6
+   Ordens desde 20/10: canceled 2, filled 39
+   Execucoes registradas: 78
+
+FASE 3 - conta (conta oculta)
+   Patrimonio na Alpaca agora: US$ 99,737.10 | caixa: US$ 97,506.55 | status: ACTIVE
+   ENCERRAMENTO HOJE (mercado aberto):
+     AMZN  3 x US$ 260.89 (medio US$ 272.98) = US$ 782.68 | resultado US$ -36.26 (-4.43%) [ultimo negocio IEX (19/11 13:34 NY)]
+     GOOGL 3 x US$ 280.81 (medio US$ 283.98) = US$ 842.41 | resultado US$ -9.53 (-1.12%) [ultimo negocio IEX (19/11 13:34 NY)]
+     META  1 x US$ 604.91 (medio US$ 623.89) = US$ 604.91 | resultado US$ -18.98 (-3.04%) [ultimo negocio IEX (19/11 13:34 NY)]
+   Patrimonio se tudo fosse encerrado hoje: US$ 99,736.56 | desde o fechamento de 29/10 (US$ 99,987.56): -0.25% | desde o inicio (US$ 100.000,00): -0.26%
+   Ordens abertas (stop/alvo/pendentes) que seriam canceladas: 6
+   Ordens desde 20/10: canceled 1, filled 20
+   Execucoes registradas: 39
+
+   [revisao] Fase 1: autoavaliacao OK | ensaio: lição NÃO gravada (a atual continua valendo)
+   [revisao] Fase 2: autoavaliacao OK | ensaio: lição NÃO gravada (a atual continua valendo)
+   [revisao] Fase 3: autoavaliacao FALHOU (ServerError: 503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}) | ensaio: lição NÃO gravada (a atual continua valendo)
+Concluido (passo 1: 0 | passo 2: 1; 0 = tudo certo). Arquivos em: C:\Users\Leonardo Corsini\Desktop\TCC\Coleta_final\saida\2026-11-19_1534

@@ -1,0 +1,244 @@
+﻿NOVO EM 03/11/2026 - NOTICIAS DA EMPRESA DE DUAS FONTES (YAHOO + BENZINGA PELA ALPACA)
+Antes, as noticias da empresa vinham so do Yahoo Finance (fonte oficial do TradingAgents).
+Agora vem tambem as da Benzinga, pela API de noticias da Alpaca (as mesmas chaves
+ALPACA_API_KEY e ALPACA_SECRET_KEY do .env: nada novo para configurar). Vale a noite
+(Analista de Noticias e Analista de Sentimento, pela ferramenta oficial get_news) e a
+checagem da manha. As noticias GLOBAIS continuam so no Yahoo, como no oficial.
+Limites: ate 15 noticias da Benzinga por pedido, so manchete e resumo; ficam de fora as
+listas genericas (mais de 10 acoes marcadas) e as que o Yahoo ja trouxe. Se uma fonte
+falhar, a outra segue e o texto avisa que aquela fonte esta indisponivel ("dado
+faltando", nao "sem noticia"). Cada pedido aparece no log como "[noticias] ..." e fica no
+JSON (campo "noticias_empresa"; na checagem da manha, dentro de "checagens"). O CSV nao
+mudou e nenhuma chamada ao Gemini foi acrescentada. Codigo: noticias_alpaca.py (versao N1).
+Copia da versao anterior: versao_antiga_03-11_noticias\
+=====================================================================================
+
+NOVO EM 29/10/2026 - LICAO DA AUTOAVALIACAO SEMANAL
+No sabado, a revisao semanal (pasta TCC\Semanal) avalia os resultados reais da Fase 3 com o
+mesmo modelo e grava memoria\licao_semanal.md. A partir da segunda-feira seguinte essa
+licao vai depois da ficha e do painel (e tambem na checagem da manha, na pergunta extra e
+na confirmacao do Gestor). Sem o arquivo, tudo fica como antes. Cada analise grava a licao
+usada no JSON (campo "licao_semanal"). Codigo: licao_semanal.py.
+=====================================================================================
+
+ATENCAO (28 out. 2026, manha): CORRECOES F3-v3 / camada F3-c2 - veja a secao
+"O QUE MUDOU EM 28/10/2026" logo abaixo. Valem a partir da rodada da noite de 28/10.
+
+ATENCAO (28 out. 2026): o AGENDAMENTO agora e UNICO para as 3 fases.
+Veja  %USERPROFILE%\Desktop\TCC\Agendamento\LEIA_ME.txt
+A secao "AUTOMATICO" abaixo ficou so como historico: os horarios dela nao valem mais.
+=====================================================================================
+
+FASE 3 - AGENTES TRADINGAGENTS + CAMADA ACADEMICA + ALPACA PAPER
+=================================================================
+
+O QUE MUDOU EM 28/10/2026 (ficha F3-v3 + camada F3-c2)
+-------------------------------------------------------
+Motivo: leitura das rodadas de 26 e 27/10 (ensaio e oficial). Copia da versao anterior
+em  versao_antiga_F3-v2\ . Nenhum arquivo oficial do TradingAgents foi alterado.
+
+1. MONTE CARLO PASSA A PESAR NA DECISAO DE COMPRA
+   - O Trader agora propoe tambem o PRECO-ALVO (campo "Price Target" acrescentado ao
+     formulario dele). A simulacao da proposta do Trader usa stop E alvo: a equipe de
+     risco e o Gestor veem a chance de bater o stop E a de chegar ao alvo.
+   - NOVO (confirmacao.py): antes de QUALQUER compra nova, o codigo simula a ORDEM EXATA
+     (stop e alvo definitivos) e mostra ao Gestor, junto com o plano do Gerente de
+     Pesquisa e a proposta do Trader. O Gestor responde CONFIRM (compra segue) ou
+     CANCEL (nenhuma ordem). A IA continua decidindo: nao ha limite numerico no codigo.
+     Sem resposta (erro / limite do Gemini) a compra NAO e feita (como quando falta
+     stop ou alvo). Custa 1 chamada ao Gemini por compra nova, normalmente feita a
+     noite e reaproveitada de manha (mesmo stop e alvo = nao pergunta de novo).
+   - Status novos no CSV: IGNORADA_CANCELADA_PELO_GESTOR e IGNORADA_SEM_CONFIRMACAO.
+     As colunas final_sim_* passam a ser preenchidas tambem quando a compra e cancelada.
+     O motivo do Gestor fica no JSON, em "confirmacao_gestor".
+   - Se o Gestor nao der alvo, vale o alvo do Trader (antes ia para a pergunta extra).
+   - O texto da simulacao agora diz que a media e medida de RISCO (reamostra o ultimo
+     ano sem os sinais de hoje), nao previsao do ganho desta operacao.
+2. TEMA A NO HORIZONTE CERTO: a ficha diz que alta/queda dos ultimos dias, rompimento de
+   Bollinger etc. NAO sao Tema A (que e so momentum de 12 meses e medias de 50/200
+   dias); sao Tema B. O painel tambem rotula os dois temas pelo horizonte.
+3. TRADER x GERENTE: se o Trader discordar do Gerente de Pesquisa, tem de dizer e
+   justificar; o Gestor tem de dizer qual dos dois segue e por que.
+4. ANALISTA DE SENTIMENTO: uma instrucao curta no FIM do prompt dele pede a secao
+   "(6) Academic themes" com os Temas B e E marcados (antes ele nao marcava nenhum).
+Versoes gravadas em cada analise: ficha F3-v3 (academic_version) e camada F3-c2
+("camada_versao" no JSON). Analises com a F3-v2 nao sao reaproveitadas.
+
+O QUE ESTE PROGRAMA FAZ
+-----------------------
+E a Fase 2 inteira (mesma equipe oficial do TradingAgents v0.7.0, mesmo modelo, mesmas
+regras de ordem, mesma rotina noite + manha) MAIS a CAMADA ACADEMICA, que os agentes
+consultam antes de qualquer decisao:
+
+  1. FICHA ACADEMICA  (materiais\ficha_academica.md, em ingles, ~1 pagina)
+     5 temas com referencias: A) a tendencia continua; B) o exagero se corrige (salvo
+     noticia que o explique); C) qualidade da empresa; D) risco, fases do mercado e
+     saida; E) vieses de decisao. Mais uma linha por papel dizendo que tema cada agente
+     enfatiza. Vai para o prompt dos 12 agentes.
+  2. PAINEL QUANTITATIVO  (painel.py)
+     Numeros calculados pelo CODIGO (nao pelo modelo) para cada acao: momentum de 12
+     meses, distancia das medias de 50 e 200 dias, movimento de 1/5/20 pregoes,
+     lucratividade, volatilidade, ATR, fase do mercado (modelo de Hamilton) no SPY e na
+     acao, VIX, data do proximo resultado trimestral (avisa se cai dentro da janela de 5
+     pregoes), risco de 5 pregoes (Monte Carlo), correlacao com as posicoes abertas e
+     ha quantos pregoes a posicao esta aberta. Vai para o prompt dos 12 agentes.
+     Usa as MESMAS fontes da Fase 2 (precos, balancos e calendario do Yahoo).
+  3. SIMULACAO DA PROPOSTA DO TRADER  (simulacao.py)
+     Logo depois do Trader, o codigo simula 10.000 trajetorias de 5 pregoes com o stop
+     e o alvo que ele propos (inclui "gaps" abaixo do stop) e entrega a equipe de risco
+     e ao Gestor: chance de o stop ser atingido, chance de chegar ao alvo, VaR, perda nos
+     piores cenarios e a faixa de preco provavel.
+  4. CONFIRMACAO DO GESTOR  (confirmacao.py, desde 28/10/2026)
+     Antes de qualquer compra nova, a simulacao da ORDEM EXATA vai ao Gestor, que
+     confirma ou cancela.
+
+HORIZONTE: swing trade de 2 a 5 pregoes. Quando uma posicao completa 5 pregoes, o
+painel avisa e os agentes reavaliam e DECIDEM se fecham. O codigo nunca fecha nem veta
+nada sozinho: a IA decide tudo, como nas Fases 1 e 2.
+
+Regras de ordem (iguais a Fase 2):
+  Buy ou Overweight    -> COMPRA US$ 1.000 em acoes inteiras, sempre com STOP-LOSS e
+                          PRECO-ALVO (ordem "bracket"); so sem posicao e sem ordem pendente.
+  Hold                 -> nada.        Underweight ou Sell -> fecha a posicao, se existir.
+  nota ilegivel        -> nada.        qualquer duvida     -> nada.
+Stop e alvo obrigatorios: se a equipe nao informar, UMA pergunta extra ao mesmo modelo
+(agora tambem com a camada academica); sem os dois, NAO compra.
+Toda compra nova passa pela confirmacao do Gestor com a simulacao da ordem exata;
+cancelada ou sem resposta, NAO compra.
+
+O que fica FORA do fluxo oficial (descrever no TCC, Cap. 3): a pergunta extra de stop e
+alvo, a checagem da manha e, na Fase 3, a camada academica (ficha no texto de contexto
+dos agentes, painel, simulacao depois do Trader, campo de alvo do Trader, instrucao no
+fim do prompt do analista de sentimento e a confirmacao do Gestor). Nenhum arquivo
+oficial do TradingAgents e alterado: a camada entra por uma subclasse do grafo
+(camada.py) e por trocas que valem so durante a chamada de cada agente.
+
+
+PASSO A PASSO (so na primeira vez)
+----------------------------------
+1) Extraia o ZIP. Ele cria a pasta "Fase 3", ao lado da "Fase 2", em
+      %USERPROFILE%\Desktop\tcc_fase1_agente_basico
+   Cada fase tem a SUA pasta: nunca rode a Fase 3 de dentro da pasta da Fase 2.
+
+2) Instale as duas bibliotecas de calculo no seu ambiente virtual (CMD):
+      "%USERPROFILE%\venv\Scripts\activate"
+      pip install statsmodels arch
+   statsmodels = modelo de Hamilton; arch = reamostragem do Monte Carlo. As duas tem
+   versao pronta para o seu Python 3.14 no Windows. Se o pip quiser ATUALIZAR numpy,
+   pandas ou scipy, pare e me mande a mensagem (a Fase 2 usa o mesmo ambiente).
+
+3) Crie o .env da Fase 3: copie o .env da pasta Fase 2 para a pasta Fase 3 e, no Bloco
+   de Notas, TROQUE so estas linhas:
+      ALPACA_API_KEY=...          (chaves da conta PAPER DA FASE 3, a terceira conta)
+      ALPACA_SECRET_KEY=...
+      ALPACA_CONTA_ESPERADA=      (deixe vazio por enquanto)
+      CONDICAO=C3_academico       (ou apague a linha: C3_academico e o padrao)
+   O resto (Gemini, modelo, SEC, FRED) fica igual. Nunca cole o .env em conversas.
+
+4) Confira tudo:      dois cliques em  verificar_tudo.bat
+   Alem do que a Fase 2 conferia, ele mostra:
+      [OK] statsmodels / arch
+      [OK] Ficha academica - versao F3-v3 | codigo ...
+      [OK] Painel academico (TSLA) - calcula o painel DE VERDADE com os dados do Yahoo
+      [OK] Balancos e resultados (7 acoes) - lucratividade e data do proximo resultado
+   Se der [AVISO] com "balancos", "precos_vix" ou "resultado", costuma ser falha
+   passageira do Yahoo; essas linhas aparecem como "unavailable" para os agentes.
+
+5) Confira a conta: o programa mostra "Numero: PA..." da conta Alpaca. Confira no site
+   que e a conta da FASE 3 e coloque no .env:   ALPACA_CONTA_ESPERADA=PA...
+
+6) Ensaio:  dois cliques em  rodar_fase3.bat   (analisa as 7 e NAO envia nada).
+   Na tela, para cada acao: "Camada academica: calculando o painel..." e depois a
+   simulacao final das compras. Abra um arquivo de resultados\ (ou o relatorio em
+   resultados\reports\) e confira se os agentes citam os temas ([Theme A], [Tema B]...).
+
+7) ROTINA DE CADA DIA UTIL (igual a Fase 2):
+   NOITE, depois do fechamento:   rodar_noite.bat    (analisa, NAO envia)
+   MANHA, antes da abertura:      rodar_manha.bat    (checagem + envio das ordens)
+   Para so OLHAR de manha:  rodar_fase3.bat --manha   (nao envia nada).
+
+
+AUTOMATICO (sem precisar clicar)
+--------------------------------
+Dois cliques em  instalar_agendamento.bat  cria duas tarefas no Agendador de Tarefas
+do Windows (pasta "TCC"), de segunda a sexta:
+   19h30  agendado_noite.bat   (etapa da noite da Fase 3)
+   10h00  agendado_manha.bat   (etapa da manha da Fase 3)
+Os horarios sao DIFERENTES dos da Fase 2 (18h30 e 9h30) de proposito: duas fases ao
+mesmo tempo dividiriam o limite por minuto do Gemini. 19h30 e sempre depois do
+fechamento de Nova York e 10h00 e sempre antes da abertura (10h30 ate 31/out; 11h30 a
+partir de 01/nov). O que cada rodada fez fica em  logs\noite.txt  e  logs\manha.txt .
+Para desligar:  remover_agendamento.bat  (remove so as tarefas da Fase 3).
+Mesmas condicoes da Fase 2: computador ligado (ou em suspensao), internet, Windows logado.
+
+
+A FICHA ACADEMICA
+-----------------
+materiais\ficha_academica.md e o material que os agentes leem. NAO edite durante a
+coleta oficial. Se precisar mudar ANTES da coleta: mude o texto e troque a versao na
+primeira linha (F3-v3 -> F3-v4). O programa grava a versao e um codigo (hash) da ficha
+em cada decisao, e NAO reaproveita uma analise feita com outra versao da ficha.
+
+
+GEMINI
+------
+A camada academica faz UMA chamada extra ao Gemini por compra nova (a confirmacao do
+Gestor); os calculos rodam no seu computador. Cada chamada fica maior (a ficha + o painel somam ~2.000 tokens), entao
+cada acao gasta mais tokens, mas o NUMERO de chamadas e o mesmo da Fase 2:
+~150 (noite) + ~7 (manha) + ~22 por acao reanalisada. As 3 fases dividem o mesmo
+limite diario (~500) se usarem a mesma chave. O contador local (cache\) e por fase.
+
+
+ONDE FICAM OS ARQUIVOS
+----------------------
+decisions_log_fase3.csv          rodadas com --enviar (dado bruto do TCC): as colunas da
+                                 Fase 2 + as da Fase 3 (veja abaixo).
+decisions_log_fase3_ensaio.csv   ensaios (NAO misture com o oficial).
+decisions_log_fase3_noite.csv    etapa da noite.
+resultados\AAPL_2026-..json      auditoria: relatorios, decisao, niveis e, na Fase 3,
+                                 "camada_academica" (versao da ficha, painel inteiro,
+                                 simulacao da proposta do Trader, temas citados no
+                                 total e por agente) e
+                                 "simulacao_final" (a compra como ficou) e
+                                 "confirmacao_gestor" (CONFIRM/CANCEL e o motivo).
+memoria\trading_memory.md        memoria dos agentes da Fase 3 (separada da Fase 2).
+
+Colunas novas do CSV:
+   academic_version, academic_sha  versao e codigo da ficha usada
+   theme_tags          quantas vezes os 12 agentes citaram cada tema (A=3;B=1;...):
+                       "[Theme A]", "[Tema A, Tema C]", "(Temas D e E)", "conforme o
+                       Tema B"... (o texto da simulacao, escrito pelo codigo, nao conta)
+   momentum_12_1, ret5, move5_z, vol20, regime_spy, regime_stock, vix, risk5_var95,
+   days_held           principais numeros do painel
+   earnings_bdays      dias uteis ate o proximo resultado trimestral (1 a 5 = dentro
+                       da janela de 5 pregoes de uma compra)
+   panel_errors        linhas do painel que ficaram indisponiveis
+   trader_sim_stop_prob, trader_sim_var95      simulacao da proposta do Trader
+   final_sim_stop_prob, final_sim_target_prob, final_sim_var95, final_sim_mean
+                       simulacao da ordem exata (stop e alvo definitivos), a que o
+                       Gestor viu na confirmacao (preenchida mesmo se ele cancelou)
+
+
+ANTES DA COLETA OFICIAL DO TCC
+------------------------------
+Mova para outra pasta: memoria\, resultados\, cache\, logs\ e os .csv da Fase 3. Feche
+posicoes e cancele ordens de teste na conta paper da Fase 3 no site da Alpaca.
+
+
+OPCOES (iguais a Fase 2)
+------------------------
+   --noite  --manha  --enviar  --refazer  --forcar  --sem-pausa   TSLA NVDA (so estas)
+Os .bat repassam as opcoes:  rodar_fase3.bat --manha --enviar TSLA
+Codigo de saida: 0 tudo certo, 1 falha em alguma acao, 2 nao comecou.
+
+
+PROBLEMAS COMUNS (alem dos da Fase 2)
+-------------------------------------
+"faltam as bibliotecas de calculo"     pip install statsmodels arch  (passo 2).
+"nao encontrei a ficha academica"      a pasta materiais\ precisa estar dentro da Fase 3.
+"painel pronto (indisponivel hoje:..)" uma fonte do Yahoo falhou; a analise segue e os
+                                       agentes recebem "unavailable" naquela linha.
+"NAO e a conta esperada"               chaves de outra fase no .env: use as da conta 3.
+
+Seguranca: a conta e SEMPRE paper (fixo no codigo). O programa nunca mostra suas chaves.
+Para testar o codigo sem rede nem chaves:  rodar_testes.bat

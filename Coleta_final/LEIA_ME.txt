@@ -1,0 +1,35 @@
+TCC - COLETA FINAL (19/11/2026)
+================================
+PERIODO DO TCC: 30/10 a 18/11/2026. Tudo e avaliado no FECHAMENTO DE 18/11 (ontem), que ja
+e definitivo: pode rodar A QUALQUER HORA. So evite o horario da rodada da noite (21h05).
+
+COMO RODAR: dois cliques em  COLETA_FINAL.bat . Leva alguns minutos.
+
+O QUE FAZ (SO LEITURA: nenhuma ordem e enviada, nada e cancelado, nenhuma licao muda)
+1. Le as 3 contas paper da Alpaca (chaves do .env de cada fase): conta, posicoes, todas as
+   ordens, execucoes, historico do patrimonio e precos das 7 acoes + SPY + QQQ.
+   "Encerramento no corte": as posicoes que estavam abertas no fim de 18/11 sao avaliadas
+   como se fossem vendidas no fechamento de 18/11. E so uma conta: as posicoes continuam
+   abertas e o experimento segue igual.
+2. Refaz as revisoes semanais em ENSAIO (02-06/11, 09-13/11 e 16-18/11), com o mesmo
+   programa e o mesmo modelo da revisao de sabado. Nenhuma licao e gravada (as fases
+   continuam com a licao atual). Sao 9 chamadas ao Gemini.
+
+ONDE FICA: Coleta_final\saida\<data_hora>\  e uma copia em  Coleta_final\saida\ultima\
+  RESUMO.txt                 resumo das 3 contas no fechamento de 18/11
+  conta_faseN.json           tudo que foi lido de cada conta
+  ordens_faseN.csv           todas as ordens (com stop e alvo)
+  execucoes_faseN.csv        cada compra e venda executada
+  encerramento_no_corte.csv  cada posicao aberta em 18/11, avaliada no fechamento
+  patrimonio_diario.csv      patrimonio de cada fase em cada dia
+  mercado.json               precos diarios das 7 acoes, SPY e QQQ
+  revisoes_ensaio\           as revisoes refeitas (JSON e HTML)
+  registro.txt               tudo o que aconteceu
+Depois de rodar, avise o Claude no chat: ele busca os arquivos sozinho.
+
+OPCOES (no CMD):  COLETA_FINAL.bat --so-conta      so o passo 1
+                  COLETA_FINAL.bat --so-revisoes   so o passo 2
+                  COLETA_FINAL.bat --refazer       refaz as revisoes mesmo que ja existam
+Se rodar de novo no mesmo dia, as revisoes que ja deram certo NAO sao refeitas (nao gasta
+chamadas do Gemini a toa).
+As chaves nunca aparecem na tela nem nos arquivos.

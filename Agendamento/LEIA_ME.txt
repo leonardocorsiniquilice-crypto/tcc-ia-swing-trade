@@ -1,0 +1,143 @@
+﻿AGENDAMENTO UNICO DAS 3 FASES DO TCC
+====================================
+
+NOITE AS 21h05 (03/11/2026) - instalada pelo INSTALAR_NOTICIAS_E_NOITE.bat
+--------------------------------------------------------------------------
+A rodada da noite passou a comecar 3h05 depois do fechamento de Nova York (antes, 1h05):
+21h05 em Brasilia enquanto os EUA estao fora do horario de verao (20h05 quando estiverem).
+A tarefa dispara as 21h05, sem a espera de 1h que havia desde 01/11. A repescagem passou
+para as 23h30 (tarefa "TCC - Todas as fases - Noite (repescagem 23h30)"; a antiga, das
+20h30, e removida). Vale tambem para a rodada de domingo. A manha nao mudou (08h45).
+Motivo: os resultados trimestrais saem logo depois do fechamento e a teleconferencia com
+analistas comeca uma hora depois; rodando mais tarde, os agentes ja leem essas noticias.
+Junto, nas Fases 2 e 3: noticias da empresa de duas fontes (Yahoo + Benzinga pela Alpaca);
+veja o LEIA_ME de cada fase.
+Copia da versao anterior: versao_antiga_03-11_noticias\
+
+RODADA DE DOMINGO (01/11/2026) - instalada pelo INSTALAR_RODADA_DOMINGO.bat
+---------------------------------------------------------------------------
+As tarefas da NOITE (18h00 e a repescagem das 20h30) passam a disparar tambem aos
+DOMINGOS. Num domingo (horario de Nova York), cada fase roda a etapa da noite com
+--domingo: analisa as 7 acoes com os precos ate sexta e as noticias do fim de semana, sem
+enviar nada. Na segunda de manha, a checagem usa essas analises (as mais recentes desde o
+pregao anterior) e so procura o que surgiu DEPOIS delas: menos reanalises completas de
+manha, que sao lentas e gastam o limite do Gemini da segunda.
+  - A licao da revisao de sabado ja vale na rodada de domingo (ela serve a segunda).
+  - Sem a rodada de domingo (falha, computador desligado), a segunda usa a noite de sexta,
+    como antes.
+  - Domingo e segunda contam limites diarios diferentes do Gemini.
+Copia da versao anterior: versao_antiga_01-11_domingo\
+
+CORRECAO DA NOITE (29/10/2026, 21h) - rode  corrigir_noite.bat  UMA vez
+-----------------------------------------------------------------------
+O que aconteceu: nas noites de 28 e 29/10 a tarefa das 18h ficou "em execucao" por horas
+e o rodar_fases.ps1 NAO escreveu nenhuma linha (nem a primeira). De manha, com o mesmo
+script, funcionou. A diferenca: a noite dispara com voce usando o computador. O Agendador
+chamava o powershell.exe direto, que abre uma janela de console e so depois a esconde; com
+o computador em uso, essa janela pode receber o foco ou um clique (um clique numa janela de
+console PAUSA o programa ate apertar Esc) e o script fica parado para sempre, escondido.
+A repescagem das 20h30 usava o mesmo jeito de abrir o PowerShell.
+
+O que mudou:
+  - LANCADOR SEM JANELA: as tarefas chamam  pythonw.exe iniciar_etapa.pyw <etapa>  (o
+    Python do venv, que nao tem janela). Ele cria o PowerShell SEM console desde o inicio,
+    com -NonInteractive (nenhuma pergunta fica esperando resposta) e -SemConsole (o
+    rodar_fases.ps1 escreve so no log). Nada aparece na tela e nada pode ser clicado.
+  - logs\disparos.txt: cada disparo (inicio, numero do processo, fim e codigo). Se uma
+    tarefa disparar e o script nao rodar, agora fica registrado.
+  - logs\powershell_noite.txt / powershell_manha.txt: qualquer mensagem de erro do
+    proprio PowerShell (antes se perdia).
+  - O log passa a ser gravado ANTES de escrever na tela.
+  - Se o PowerShell passar de 4h40, o lancador o encerra junto com as fases.
+  - instalar_agendamento.bat encerra um PowerShell do agendamento que ficou parado antes de
+    comecar (sem trava e aberto ha mais de 10 min) e cria as tarefas com o lancador.
+  - corrigir_noite.bat: diagnostico (logs\diagnostico_29-10.txt), teste A/B pelo proprio
+    Agendador (jeito antigo x lancador novo; nenhuma fase, nenhuma ordem), reinstala as
+    tarefas e, se ainda da tempo, dispara a noite de hoje.
+Copia da versao anterior: versao_antiga_29-10_noite\
+
+NOVO EM 29/10/2026 (rode  instalar_agendamento.bat  de novo UMA vez para valer)
+------------------------------------------------------------------------------
+1. REPESCAGEM DA NOITE (20h30, segunda a sexta): em 28/10 a tarefa das 18h foi marcada
+   como iniciada mas o PowerShell nunca chegou a rodar (codigo 267014 = interrompida).
+   A repescagem confere: se a noite de hoje ja terminou (linha "Resumo:" de hoje em
+   logs\noite.txt) ou ainda esta rodando, nao faz nada; senao, roda a noite na hora. As
+   fases reaproveitam o que ja foi analisado hoje (nada e feito duas vezes).
+2. TRAVA: enquanto uma etapa roda, logs\<etapa>.trava guarda o numero do processo; uma
+   segunda execucao da mesma etapa ao mesmo tempo e pulada (fica escrito no log).
+3. ERROS INESPERADOS do agendamento agora ficam escritos no log ("ERRO inesperado: ...").
+4. REVISAO SEMANAL (sabado 10h): autoavaliacao dos agentes de cada fase, licoes para a
+   semana seguinte e relatorio HTML. Veja  ..\Semanal\LEIA_ME.txt .
+Recomendado: no Agendador de Tarefas, menu Acao -> "Habilitar Historico de Todas as
+Tarefas" (pede administrador): se uma tarefa falhar de novo, o Windows registra o motivo.
+
+O QUE E
+-------
+Em vez de 6 tarefas no Agendador do Windows (uma noite e uma manha para cada fase), sao
+so 2 tarefas, que rodam as fases UMA DEPOIS DA OUTRA:
+
+   NOITE (analises, nenhuma ordem):     Fase 1 -> Fase 2 -> Fase 3
+   MANHA (checagens e envio):           Fase 1 -> Fase 2 -> Fase 3
+
+Vantagens: nenhuma fase atropela a outra no limite por minuto do Gemini; cada fase
+comeca assim que a anterior termina (sem "buracos" nem horarios chutados); o horario se
+ajusta SOZINHO ao horario de verao dos EUA; um resumo so em  logs\ .
+
+
+HORARIOS (calculados todo dia a partir do horario de Nova York)
+---------------------------------------------------------------
+MANHA: comeca 2h45 antes da abertura (9h30 em Nova York)
+          ate 31/out: 07h45   (abertura 10h30 em Brasilia)
+          de 01/nov em diante: 08h45   (abertura 11h30 em Brasilia)
+       Pela duracao medida (pior caso ~1h40, quando as 7 acoes precisam ser analisadas
+       de novo de manha), termina pelo menos ~1 hora antes da abertura. No caso normal
+       (a analise da noite existe) termina bem antes.
+NOITE: comeca 1h05 depois do fechamento (16h em Nova York), quando o pos-mercado da IEX
+       ja terminou e o candle do dia esta completo
+          ate 31/out: 18h05        de 01/nov em diante: 19h05
+       Duracao normal: ~25 a 30 min (Fase 1 ~1, Fase 2 ~12, Fase 3 ~15).
+As tarefas disparam um pouco antes (07h40 e 18h00) e esperam ate o horario certo, de
+segunda a sexta. Feriado: cada fase ve que nao ha pregao e para sozinha.
+
+
+INSTALAR (uma vez)
+------------------
+Dois cliques em  instalar_agendamento.bat
+   - REMOVE as 6 tarefas antigas (por fase), se existirem;
+   - cria as 2 tarefas novas na pasta "TCC" do Agendador de Tarefas;
+   - mostra os horarios de hoje.
+Os "instalar_agendamento.bat" de dentro de cada fase NAO devem mais ser usados (eles so
+mostram um aviso apontando para esta pasta).
+
+CONFERIR:   dois cliques em  conferir_agendamento.bat
+            (tarefas instaladas, proxima e ultima execucao, horarios de hoje)
+REMOVER:    dois cliques em  remover_agendamento.bat
+
+
+COMO CADA FASE RODA
+-------------------
+Cada fase roda o SEU proprio  agendado_noite.bat / agendado_manha.bat , que grava o
+detalhe em  Fase X\logs\noite.txt  ou  manha.txt  (como antes). O resumo de todas fica em
+   Agendamento\logs\noite.txt   e   Agendamento\logs\manha.txt
+Cada fase tem um LIMITE DE TEMPO (Fase 1: 20 min; Fases 2 e 3: 80 min). Se passar, ela e
+encerrada e a proxima fase comeca (veja o log da fase para saber onde parou).
+Se o mercado JA TIVER ABERTO quando chegar a vez de uma fase na manha, a etapa da manha
+dessa fase e PULADA (uma ordem enviada com o mercado aberto executaria na hora, fora do
+combinado). Isso fica escrito no resumo.
+Enquanto o agendamento roda (inclusive na espera), o Windows nao entra em suspensao.
+
+
+CONDICOES
+---------
+Computador ligado ou em suspensao (a tarefa acorda o computador), internet e Windows com
+o seu usuario logado. Se o computador estiver desligado no horario, a tarefa roda assim
+que ele ligar: de manha, so se o mercado ainda nao abriu; a noite, so ate 23h30 de Nova
+York.
+
+
+LIMITE DIARIO DO GEMINI (atencao)
+---------------------------------
+O agendamento NAO muda o total de chamadas: as 3 fases continuam dividindo o mesmo limite
+diario (500 por dia no plano gratuito, se usarem a mesma chave; zera as 4h ou 5h de
+Brasilia). Dia normal: noite ~320 chamadas + manha ~20 a 60. Dia em que muitas acoes sao
+reanalisadas de manha pode passar do limite, e quem roda por ultimo (Fase 3) perde.

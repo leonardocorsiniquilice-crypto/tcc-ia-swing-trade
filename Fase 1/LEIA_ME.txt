@@ -1,0 +1,168 @@
+﻿NOVO EM 29/10/2026 - LICAO DA AUTOAVALIACAO SEMANAL
+No sabado, a revisao semanal (pasta TCC\Semanal) avalia os resultados reais da Fase 1 com o
+mesmo modelo e grava memoria\licao_semanal.md. A partir da segunda-feira seguinte essa
+licao vai junto na mensagem enviada ao modelo (o prompt_basico.txt NAO muda; a versao P1-v3
+continua). Sem o arquivo, tudo fica exatamente como antes. Cada rodada grava a licao usada
+no JSON (campo "licao_semanal"). Codigo: licao_semanal.py.
+=====================================================================================
+
+FASE 1 (v1.1) - AGENTE UNICO COM PROMPT BASICO + ALPACA PAPER
+===============================================================
+
+O QUE ESTE PROGRAMA FAZ
+-----------------------
+E a Condicao 1 do TCC: UM modelo de IA, com um prompt basico (prompt_basico.txt),
+recebe os precos e volumes dos ultimos 20 pregoes das 7 Magnificas (AAPL, MSFT, GOOGL,
+AMZN, NVDA, META, TSLA), compara as 7 numa UNICA chamada e decide para cada uma:
+BUY, SELL ou HOLD, com confianca de 0 a 1 e, nas compras, stop-loss, preco-alvo e
+prazo (2 a 5 pregoes). Sem noticias, sem balancos, sem equipe de agentes.
+
+A v1.1 (28 out. 2026) deixou a Fase 1 com os MESMOS parametros das Fases 2 e 3:
+  modelo ............ gemini-3.5-flash-lite (versao fixa; sem modelo reserva)
+  amostragem ........ temperatura e "thinking" no padrao do Gemini (as Fases 2 e 3
+                      tambem nao mudam esses valores; a v1.0 usava temperatura 0,2)
+  compra ............ US$ 1.000 em acoes inteiras (para baixo); SEM limite de posicoes
+                      (so o caixa); a v1.0 usava US$ 5.000 e no maximo 3 posicoes
+  regras de ordem ... as mesmas (ordens.py e copia igual): bracket GTC com stop e alvo
+                      obrigatorios; nao compra se ja ha posicao OU ORDEM PENDENTE (isso
+                      corrige a compra duplicada da v1.0); confere o caixa
+  seguranca ......... ensaio por padrao; --enviar so com ALPACA_CONTA_ESPERADA certa e
+                      em dia de pregao; conta sempre PAPER
+  rotina ............ noite (analisa, nao envia) + manha (confere e envia)
+  registro .......... as mesmas colunas da Fase 2 + 4 da Fase 1; JSON de auditoria
+
+E o prompt mudou (versao P1-v3; a anterior era a P1-v1):
+  - swing trade = 2 a 5 pregoes; ao completar 5 pregoes, reavaliar a posicao;
+  - a mensagem mostra ha quantos pregoes cada posicao esta aberta;
+  - na compra, o modelo informa tambem o prazo ("time_horizon");
+  - saiu a regra do "limite de posicoes" (agora: so o caixa);
+  - saiu o "Seja conservador ... Na duvida, responda HOLD": o modelo decide com o
+    proprio criterio e o metodo de analise que preferir (continua podendo dar HOLD
+    para todas). Continua avisado de que so recebe precos e volumes.
+
+A ETAPA DA MANHA DA FASE 1 (so preco, sem noticias):
+  Para cada acao, o programa compara o ultimo negocio da IEX fora do pregao (pos-mercado
+  de ontem, que vai ate 17h de Nova York, ou pre-mercado de hoje, que comeca as 8h de
+  Nova York) com o fechamento usado a noite. Se andou 4% ou mais (GATILHO_VARIACAO), o
+  modelo analisa de novo, agora vendo tambem esse preco, e a nova decisao vale SO para
+  as acoes que andaram 4% ou mais. Para as outras, vale a decisao da noite. Sem esse
+  preco, vale a decisao da noite (nao ha informacao nova). Assim a Fase 1 continua sem
+  noticias, como manda a Condicao 1.
+  Obs.: no agendamento unico a manha comeca antes das 8h de Nova York; entao o preco
+  usado costuma ser o do pos-mercado de ontem (onde aparecem, por exemplo, as reacoes a
+  resultados divulgados depois do fechamento). As Fases 2 e 3 usam o mesmo preco.
+
+O codigo nunca decide sozinho: so executa o que o modelo decidiu, com as regras acima.
+Qualquer duvida = nenhuma ordem.
+
+
+PASSO A PASSO (so na primeira vez)
+----------------------------------
+1) Os arquivos novos ja estao na pasta
+      %USERPROFILE%\Desktop\TCC\Fase 1
+   O codigo antigo foi guardado em  versao_antiga_v1.0  (main.py e agent.py antigos
+   agora so mostram um aviso). O programa usa o venv que ja existe DENTRO da pasta
+   Fase 1 (os .bat acham sozinhos). Nao precisa instalar nada.
+
+2) Ajuste o .env da Fase 1 (Bloco de Notas). NAO apague as chaves que ja estao la.
+   So ACRESCENTE no fim estas duas linhas:
+      ALPACA_CONTA_ESPERADA=
+      CONDICAO=C1_basico
+   Pode APAGAR as linhas antigas, que nao sao mais usadas (se ficarem, o programa so
+   avisa): LLM_PROVIDER, GEMINI_MODEL, GEMINI_FALLBACK_MODEL, CLAUDE_MODEL,
+   ANTHROPIC_API_KEY, TRADE_SYMBOL, TRADE_QTY, LOG_PATH, MAX_POSITIONS.
+   A chave do Gemini pode continuar com o nome GEMINI_API_KEY. Se for a mesma chave
+   das Fases 2 e 3, as 3 fases dividem o mesmo limite diario (a Fase 1 gasta so 1 ou 2
+   chamadas por dia).
+   Nunca cole o .env em conversas.
+
+3) Confira tudo:      dois cliques em  verificar_tudo.bat
+   Deve aparecer [OK] para o modelo gemini-3.5-flash-lite, o prompt P1-v3, a conta
+   Alpaca, os candles e o Gemini. [AVISO] nao impede de rodar, mas leia cada um.
+
+4) Confira a conta: o programa mostra "Numero: PA..." da conta Alpaca. Confira no site
+   que e a conta da FASE 1 e coloque no .env:   ALPACA_CONTA_ESPERADA=PA...
+
+5) Ensaio:  dois cliques em  rodar_fase1.bat   (analisa as 7 e NAO envia nada).
+
+6) ROTINA DE CADA DIA UTIL (igual as Fases 2 e 3):
+   NOITE, depois do fechamento:   rodar_noite.bat    (analisa, NAO envia)
+   MANHA, antes da abertura:      rodar_manha.bat    (checagem de preco + envio)
+   Para so OLHAR de manha:  rodar_fase1.bat --manha   (nao envia nada).
+
+
+AUTOMATICO (sem precisar clicar)
+--------------------------------
+Desde 28 out. 2026 o agendamento e UNICO para as 3 fases: veja
+   %USERPROFILE%\Desktop\TCC\Agendamento\LEIA_ME.txt
+Ele roda, de segunda a sexta, Fase 1 -> Fase 2 -> Fase 3 em sequencia:
+   NOITE: 1h05 depois do fechamento de Nova York (18h05 ate 31/out; 19h05 depois)
+   MANHA: 2h45 antes da abertura de Nova York  (07h45 ate 31/out; 08h45 depois)
+O instalar_agendamento.bat DESTA pasta nao cria mais tarefas: ele so mostra um aviso.
+O que cada rodada da Fase 1 fez continua em  logs\noite.txt  e  logs\manha.txt .
+
+
+GEMINI
+------
+A Fase 1 faz 1 chamada por noite (mais 1 de manha, so se alguma acao andar 4% ou mais).
+Em erro passageiro (ocupado, limite por minuto) tenta de novo sozinha; no limite DO DIA,
+para. O contador em cache\ e so da Fase 1; as 3 fases dividem o limite diario do Google
+se usarem a mesma chave.
+
+
+ONDE FICAM OS ARQUIVOS
+----------------------
+decisions_log_fase1.csv          rodadas com --enviar (dado bruto do TCC)
+decisions_log_fase1_ensaio.csv   ensaios (NAO misture com o oficial)
+decisions_log_fase1_noite.csv    etapa da noite
+resultados\rodada_<data>_<hora>.json
+                                 auditoria de cada rodada: prompt de sistema, mensagem
+                                 enviada, resposta bruta, decisoes, checagem da manha,
+                                 ordens. Um por rodada (as 7 acoes sao analisadas juntas).
+Colunas do CSV: as mesmas da Fase 2, na mesma ordem (da para juntar as planilhas), mais
+   prompt_version, prompt_sha   versao e codigo do prompt usado
+   days_held                    pregoes desde a compra (posicoes abertas)
+   premarket_change             variacao do pre-mercado na checagem da manha (%)
+O uso do Gemini (llm_calls, tokens_in, tokens_out, minutes) fica so na PRIMEIRA linha de
+cada analise nova (a analise e uma so para as 7 acoes); nas outras linhas fica 0.
+Colunas da Fase 2 que nao existem na Fase 1 ficam vazias (trader_action,
+tradingagents_version).
+
+
+O PROMPT
+--------
+prompt_basico.txt e o que o modelo le. A primeira linha (VERSAO: P1-v3) nao vai para o
+modelo: ela so da nome a versao. NAO edite durante a coleta oficial. Se precisar mudar
+ANTES da coleta: mude o texto e troque a versao (P1-v3 -> P1-v4). O programa grava a
+versao e um codigo (hash) do texto em cada decisao, e NAO reaproveita uma analise feita
+com outro texto.
+
+
+ANTES DA COLETA OFICIAL DO TCC
+------------------------------
+Mova para outra pasta: resultados\, cache\, logs\ e os .csv da Fase 1. No site da
+Alpaca, na conta paper da FASE 1, feche as posicoes e cancele as ordens de teste (a
+v1.0 deixou 1 AAPL sem stop e uma compra de 9 MSFT de 16/out).
+
+
+OPCOES (iguais as Fases 2 e 3)
+------------------------------
+   --noite  --manha  --enviar  --refazer  --forcar  --sem-pausa   TSLA NVDA (so estas)
+Os .bat repassam as opcoes:  rodar_fase1.bat --manha --enviar
+Codigo de saida: 0 tudo certo, 1 falha em alguma acao, 2 nao comecou.
+
+
+PROBLEMAS COMUNS
+----------------
+"linhas da versao antiga, que sao IGNORADAS"   passo 2: pode apaga-las do .env.
+"NAO e a conta esperada"        chaves de outra fase no .env: use as da conta 1.
+"para usar --enviar, preencha ALPACA_CONTA_ESPERADA"   passo 4.
+"nao e dia de pregao"           fim de semana ou feriado: a noite e pulada.
+"NAO ANALISADA: ... limite"     limite diario do Gemini: tente depois das 4h/5h.
+"nao consegui gravar no CSV"    o CSV esta aberto no Excel: feche e rode de novo.
+
+GRAFICOS (opcional): grafico.py desenha as compras e vendas. Ele precisa do matplotlib:
+   venv\Scripts\python.exe -m pip install matplotlib     (no CMD, dentro da pasta Fase 1)
+
+Seguranca: a conta e SEMPRE paper (fixo no codigo). O programa nunca mostra suas chaves.
+Para testar o codigo sem rede nem chaves:  rodar_testes.bat
